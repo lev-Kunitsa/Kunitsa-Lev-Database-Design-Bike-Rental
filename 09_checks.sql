@@ -20,5 +20,21 @@ BEGIN
         RAISE EXCEPTION 'Принят отрицательный платёж';
     EXCEPTION WHEN check_violation THEN NULL;
     END;
+END $$;
+
+-- Проверяем тот же рейтинг, что и в 03_top.sql.
+BEGIN;
+UPDATE bike.rental SET fee = 0
+WHERE started_at >= '2025-09-01' AND started_at < '2025-10-01'
+  AND ended_at IS NOT NULL;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM bike.september_top)
+       OR EXISTS (SELECT FROM bike.september_top
+                  WHERE billed IS DISTINCT FROM 0 OR share_pct IS NOT NULL)
+    THEN RAISE EXCEPTION 'При бесплатных арендах ожидаются нулевые начисления и NULL в доле';
+    END IF;
     RAISE NOTICE 'Проверки пройдены';
 END $$;
+ROLLBACK;
