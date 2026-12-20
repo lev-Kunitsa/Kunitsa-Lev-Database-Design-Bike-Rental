@@ -1,0 +1,12 @@
+\set ON_ERROR_STOP on
+\ir 01_schema.sql
+\ir 02_data.sql
+\ir 03_top.sql
+\ir 04_balance.sql
+\ir 05_month.sql
+\o plans.txt
+\ir 06_plan.psql
+\o
+\ir 07_star.sql
+\ir 08_refresh.sql
+\ir 09_checks.sql
